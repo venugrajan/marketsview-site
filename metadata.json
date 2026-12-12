@@ -1,0 +1,6 @@
+{
+  "name": "MARKETSVIEW",
+  "description": "Real-time Gold, Silver, Crude Oil, USD/INR, Indian MCX Gold/Silver/Crude, TradingView Buy/Sell indicators, and Surabi Bullion live rates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
