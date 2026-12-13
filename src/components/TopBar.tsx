@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Download, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 
 interface TopBarProps {
   isDark: boolean;
   onToggleTheme: () => void;
-  onOpenExport: () => void;
 }
 
-export function TopBar({ isDark, onToggleTheme, onOpenExport }: TopBarProps) {
+export function TopBar({ isDark, onToggleTheme }: TopBarProps) {
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -28,7 +27,7 @@ export function TopBar({ isDark, onToggleTheme, onOpenExport }: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-full w-full items-center justify-between gap-4 sm:gap-8 px-3 sm:px-4 lg:px-6">
         {/* Zone 1: Brand wordmark */}
         <a
           href="#top"
@@ -68,17 +67,8 @@ export function TopBar({ isDark, onToggleTheme, onOpenExport }: TopBarProps) {
           </a>
         </nav>
 
-        {/* Zone 3: Export CTA + Live Date & Time + Icon-Only Theme Toggle */}
+        {/* Zone 3: Live Date & Time + Icon-Only Theme Toggle */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenExport}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-amber-500 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Export Data</span>
-          </button>
-
           <div
             aria-label="Current date and time"
             className="hidden sm:flex items-center gap-1.5 font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap shrink-0"

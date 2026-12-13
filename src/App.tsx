@@ -165,36 +165,40 @@ export default function App() {
       <TopBar
         isDark={isDark}
         onToggleTheme={toggleTheme}
-        onOpenExport={() => setExportOpen(true)}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8 space-y-6">
+      <main className="w-full flex-1 px-3 py-4 sm:px-4 lg:px-6 space-y-5">
         {apiError && (
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300">
             {apiError}
           </div>
         )}
 
-        {/* 1st Line: Live Commodities, USD/INR & MCX Gold, Silver, Crude */}
-        <MarketStrip
-          quotes={quotes}
-          loading={quotesLoading}
-          selectedAsset={selectedAsset}
-          onSelectAsset={setSelectedAsset}
-        />
+        {/* Top Row: Market Boxes (Left, 3 per line) & Surabi/KJPL Bullion (Right) */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+          <div className="xl:col-span-6 2xl:col-span-5 min-w-0">
+            <MarketStrip
+              quotes={quotes}
+              loading={quotesLoading}
+              selectedAsset={selectedAsset}
+              onSelectAsset={setSelectedAsset}
+            />
+          </div>
 
-        {/* 2nd Line: Surabi Bullion Live Rates */}
-        <BullionRatesPanel
-          data={bullionData}
-          loading={bullionLoading}
-          autoUpdate={bullionAutoUpdate}
-          onToggleAutoUpdate={() => setBullionAutoUpdate((v) => !v)}
-          secondsToNext={bullionCountdown}
-          onManualRefresh={() => {
-            fetchBullion();
-            setBullionCountdown(3);
-          }}
-        />
+          <div className="xl:col-span-6 2xl:col-span-7 min-w-0 flex flex-col">
+            <BullionRatesPanel
+              data={bullionData}
+              loading={bullionLoading}
+              autoUpdate={bullionAutoUpdate}
+              onToggleAutoUpdate={() => setBullionAutoUpdate((v) => !v)}
+              secondsToNext={bullionCountdown}
+              onManualRefresh={() => {
+                fetchBullion();
+                setBullionCountdown(3);
+              }}
+            />
+          </div>
+        </div>
 
         {/* 3rd Line: Interactive Chart & Export (Default 1D) */}
         <InteractiveChartPanel
@@ -222,8 +226,8 @@ export default function App() {
         />
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-5 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-4 px-3 sm:px-4 lg:px-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <span>MARKETSVIEW · Global Commodities, MCX, USD/INR &amp; Surabi Bullion Rates</span>
           <span>Live feeds from TradingView &amp; Surabi Bullion.</span>
         </div>

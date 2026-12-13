@@ -114,4 +114,5 @@ export interface SurabiBullionResponse {
   updatedAt: string;
   sourceUrl: string;
   rows: BullionRateRow[];
+  kjplRows: BullionRateRow[];
 }

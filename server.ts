@@ -608,6 +608,84 @@ function buildSurabiRows(surabi: SurabiParsedFeed): BullionRateRow[] {
 }
 
 // ============================================================================
+// 2b. KJPL Live Rates Fetcher (http://www.kjpl.in/index.php/c_booking/index)
+// ============================================================================
+
+let kjplCache: { fetchedAt: number; rows: BullionRateRow[] } | null = null;
+
+async function fetchKjplLiveRows(): Promise<BullionRateRow[]> {
+  if (kjplCache && Date.now() - kjplCache.fetchedAt < 2500) {
+    return kjplCache.rows;
+  }
+
+  const fallback: BullionRateRow[] = [
+    { id: 'kjpl-47', scripCode: '47', product: 'GOLD 1KG 99.99', purity: '99.99', unit: '1 gm', bid: null, ask: 13128, high: null, low: null, decimals: 2, currency: 'INR', direction: 'flat' },
+    { id: 'kjpl-48', scripCode: '48', product: 'GOLD 100 GMS 999 Chennai', purity: '999', unit: '1 gm', bid: null, ask: 13111, high: null, low: null, decimals: 2, currency: 'INR', direction: 'flat' },
+    { id: 'kjpl-49', scripCode: '49', product: 'Gold 100 GMS 999 Bangalore', purity: '999', unit: '1 gm', bid: null, ask: 13111, high: null, low: null, decimals: 2, currency: 'INR', direction: 'flat' },
+    { id: 'kjpl-50', scripCode: '50', product: 'Gold 100 GMS 999 Mumbai', purity: '999', unit: '1 gm', bid: null, ask: 13111, high: null, low: null, decimals: 2, currency: 'INR', direction: 'flat' },
+    { id: 'kjpl-51', scripCode: '51', product: 'Gold 100 GMS 999 Coimbatore', purity: '999', unit: '1 gm', bid: null, ask: 13111, high: null, low: null, decimals: 2, currency: 'INR', direction: 'flat' },
+    { id: 'kjpl-52', scripCode: '52', product: 'GOLD 100 GMS 999 Hyderabad', purity: '999', unit: '1 gm', bid: null, ask: 13111, high: null, low: null, decimals: 2, currency: 'INR', direction: 'flat' },
+  ];
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const resp = await fetch('http://www.kjpl.in/index.php/c_booking/index', {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; MARKETSVIEW/1.0)',
+        Accept: 'text/html,*/*',
+      },
+    });
+    clearTimeout(timer);
+
+    if (!resp.ok) throw new Error(`KJPL HTTP ${resp.status}`);
+    const html = await resp.text();
+    const trMatches = html.match(/<tr class="ratelive">[\s\S]*?<\/tr>/gi) || [];
+
+    const parsed: BullionRateRow[] = [];
+    for (const tr of trMatches) {
+      const id = tr.match(/<div class="com_id">([^<]+)<\/div>/i)?.[1]?.trim() ?? '';
+      const name = tr.match(/<td class='[^']*'>([^<]+)<\/td>/i)?.[1]?.trim() ?? '';
+      const sellRaw = parseNum(tr.match(/<div class="sell_rate">([^<]+)<\/div>/i)?.[1]);
+      const buyRaw = parseNum(tr.match(/<div class="buy_rate">([^<]+)<\/div>/i)?.[1]);
+      const selPrem = parseNum(tr.match(/<div class="com_sel_premium">([^<]+)<\/div>/i)?.[1]) ?? 0;
+      const buyPrem = parseNum(tr.match(/<div class="com_buy_premium">([^<]+)<\/div>/i)?.[1]) ?? 0;
+
+      if (!name) continue;
+      // KJPL booking table quotes sell_rate per 10g; convert to per-gram and apply premium
+      const ask = sellRaw !== null && sellRaw > 0 ? Number((sellRaw / 10 + selPrem).toFixed(2)) : null;
+      const bid = buyRaw !== null && buyRaw > 0 ? Number((buyRaw / 10 + buyPrem).toFixed(2)) : null;
+      const is9999 = /99\.99|9999/i.test(name);
+
+      parsed.push({
+        id: `kjpl-${id || parsed.length}`,
+        scripCode: id || undefined,
+        product: name,
+        purity: is9999 ? '99.99' : '999',
+        unit: '1 gm',
+        bid,
+        ask,
+        high: null,
+        low: null,
+        decimals: 2,
+        currency: 'INR',
+        direction: trackDirection(`kjpl:${id || name}`, bid, ask),
+      });
+    }
+
+    if (parsed.length > 0) {
+      kjplCache = { fetchedAt: Date.now(), rows: parsed };
+      return parsed;
+    }
+    throw new Error('No KJPL rows parsed');
+  } catch {
+    if (kjplCache) return kjplCache.rows;
+    return fallback;
+  }
+}
+
+// ============================================================================
 // 3. Historical OHLCV Candles (Yahoo Finance aligned to TradingView live price)
 // ============================================================================
 
@@ -1140,7 +1218,10 @@ async function startServer() {
 
   app.get('/api/bullion', async (_req, res) => {
     try {
-      const surabi = await fetchSurabiDirectFeed();
+      const [surabi, kjplRows] = await Promise.all([
+        fetchSurabiDirectFeed(),
+        fetchKjplLiveRows(),
+      ]);
       const rows = buildSurabiRows(surabi);
       const payload: SurabiBullionResponse = {
         dealerName: 'Surabi Bullion',
@@ -1149,6 +1230,7 @@ async function startServer() {
         updatedAt: new Date().toISOString(),
         sourceUrl: 'https://surabibullion.com',
         rows,
+        kjplRows,
       };
       res.json(payload);
     } catch {

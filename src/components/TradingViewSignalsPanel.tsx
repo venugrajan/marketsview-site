@@ -131,11 +131,8 @@ export function TradingViewSignalsPanel({
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
-              TradingView Technical Analysis Widgets — Gold, Silver, Crude Oil &amp; USD/INR
+              TradingView Technical Analysis Widgets
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Live Buy / Sell gauges from TradingView across 1M, 15M, 30M, 1H, 4H, 1D, and 1W timeframes.
-            </p>
           </div>
 
           <div className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 p-1 overflow-x-auto max-w-full">
@@ -176,9 +173,6 @@ export function TradingViewSignalsPanel({
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               Multi-Timeframe Consensus Matrix (1W to 1M)
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Click any cell to inspect exact RSI, MACD, Stochastic, and Moving Average readings.
-            </p>
           </div>
 
           <button

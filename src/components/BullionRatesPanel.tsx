@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Pause, Play, RefreshCw } from 'lucide-react';
-import type { SurabiBullionResponse } from '../types/markets';
+import type { BullionRateRow, SurabiBullionResponse } from '../types/markets';
 import { formatInr, formatPrice } from '../utils/exportData';
 
 interface BullionRatesPanelProps {
@@ -19,34 +20,49 @@ export function BullionRatesPanel({
   secondsToNext,
   onManualRefresh,
 }: BullionRatesPanelProps) {
+  const [activeTab, setActiveTab] = useState<'surabi' | 'kjpl'>('surabi');
+
   const formatCell = (val: number | null, currency: 'INR' | 'USD', decimals: number) => {
-    if (val === null) return '—';
+    if (val === null) return '-';
     const prefix = currency === 'INR' ? '₹' : '$';
     return decimals === 0 ? `${prefix}${formatInr(val)}` : `${prefix}${formatPrice(val, decimals)}`;
   };
 
+  const rows: BullionRateRow[] =
+    activeTab === 'surabi' ? data?.rows ?? [] : data?.kjplRows ?? [];
+
   return (
     <section
       id="bullion"
-      aria-label="Surabi Bullion Live Rates"
-      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
+      aria-label="Surabi Bullion & KJPL Live Rates"
+      className="flex flex-col h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
     >
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 px-4 py-4 sm:px-6">
-        <div>
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
-            {data?.tableTitle ?? 'Surabi Bullion — Live Rates'}
-          </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>{data?.city ?? 'Coimbatore, TN'}</span>
-            {data?.updatedAt && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">
-                  Synced {new Date(data.updatedAt).toLocaleTimeString()}
-                </span>
-              </>
-            )}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 dark:border-slate-800 px-3.5 py-3 sm:px-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('surabi')}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeTab === 'surabi'
+                  ? 'bg-white dark:bg-slate-950 text-amber-700 dark:text-amber-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              Surabi Bullion
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('kjpl')}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                activeTab === 'kjpl'
+                  ? 'bg-white dark:bg-slate-950 text-amber-700 dark:text-amber-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              KJPL Live Rates
+            </button>
           </div>
         </div>
 
@@ -92,19 +108,19 @@ export function BullionRatesPanel({
             ))}
           </div>
         ) : data ? (
-          <table className="w-full min-w-[640px] text-left border-collapse">
+          <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-950/20">
-                <th className="py-3 pl-4 sm:pl-6 pr-3">Commodity / Product</th>
-                <th className="py-3 px-3">Purity · Unit</th>
-                <th className="py-3 px-3 text-right">Bid (Buy)</th>
-                <th className="py-3 px-3 text-right">Ask (Sell)</th>
-                <th className="py-3 px-3 text-right">High</th>
-                <th className="py-3 pl-3 pr-4 sm:pr-6 text-right">Low</th>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-950/20">
+                <th className="py-2.5 pl-3.5 pr-2">Commodity / Product</th>
+                <th className="py-2.5 px-2 hidden sm:table-cell">Purity</th>
+                <th className="py-2.5 px-2 text-right">Bid</th>
+                <th className="py-2.5 px-2 text-right">Ask</th>
+                <th className="py-2.5 px-2 text-right">High</th>
+                <th className="py-2.5 pl-2 pr-3.5 text-right">Low</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-              {data.rows.map((row) => {
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs sm:text-[13px]">
+              {rows.map((row) => {
                 const flashClass =
                   row.direction === 'up'
                     ? 'animate-flash-up'
@@ -117,18 +133,18 @@ export function BullionRatesPanel({
                     key={row.id}
                     className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${flashClass}`}
                   >
-                    <td className="py-3.5 pl-4 sm:pl-6 pr-3 font-medium text-slate-900 dark:text-slate-100">
+                    <td className="py-2.5 pl-3.5 pr-2 font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
                       {row.product}
                     </td>
-                    <td className="py-3.5 px-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    <td className="py-2.5 px-2 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap hidden sm:table-cell">
                       {row.purity} · {row.unit}
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {formatCell(row.bid, row.currency, row.decimals)}
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono font-semibold tabular-nums">
+                    <td className="py-2.5 px-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center justify-end gap-1 ${
+                        className={`inline-flex items-center justify-end gap-0.5 ${
                           row.direction === 'up'
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : row.direction === 'down'
@@ -145,10 +161,10 @@ export function BullionRatesPanel({
                         <span>{formatCell(row.ask, row.currency, row.decimals)}</span>
                       </span>
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono text-xs tabular-nums text-emerald-700 dark:text-emerald-400">
+                    <td className="py-2.5 px-2 text-right font-mono text-[11px] tabular-nums text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                       {formatCell(row.high, row.currency, row.decimals)}
                     </td>
-                    <td className="py-3.5 pl-3 pr-4 sm:pr-6 text-right font-mono text-xs tabular-nums text-red-700 dark:text-red-400">
+                    <td className="py-2.5 pl-2 pr-3.5 text-right font-mono text-[11px] tabular-nums text-red-700 dark:text-red-400 whitespace-nowrap">
                       {formatCell(row.low, row.currency, row.decimals)}
                     </td>
                   </tr>
